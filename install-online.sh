@@ -2,7 +2,7 @@
 # Download and verify the portable release before running its installer.
 set -euo pipefail
 
-VERSION="v1.1.0"
+VERSION="v1.1.1"
 RELEASE_URL="https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/$VERSION"
 PACKAGE="VA-11-Hall-A-64bit-universal"
 

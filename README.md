@@ -29,7 +29,7 @@ Current reference test: Apple Silicon Mac running macOS 27.0, Steam release of V
 Install the game from Steam and quit it if it is running. Paste this line into Terminal:
 
 ```sh
-(set -e; d="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/va11-bootstrap.XXXXXX")"; trap '/bin/rm -rf "$d"' EXIT; /usr/bin/curl -fsSL --retry 2 --proto '=https' --proto-redir '=https' 'https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/install-online.sh' -o "$d/install-online.sh"; /bin/bash "$d/install-online.sh")
+(set -e; d="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/va11-bootstrap.XXXXXX")"; trap '/bin/rm -rf "$d"' EXIT; /usr/bin/curl -fsSL --retry 2 --proto '=https' --proto-redir '=https' 'https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.1/install-online.sh' -o "$d/install-online.sh"; /bin/bash "$d/install-online.sh")
 ```
 
 The script downloads a versioned Release ZIP, checks its SHA-256, and installs the native Universal runner and Valve's Steamworks library. It finds the game in your Steam libraries and keeps a backup beside the app. No Xcode command-line tools are required. When it finishes, launch the game from Steam.
@@ -54,15 +54,25 @@ For install errors, copy the Terminal output when opening a [GitHub issue](https
 
 Save files remain compatible with the original game and are written to `~/Library/Application Support/VA_11_Hall_A/saves/`. The installer only migrates old saves that are missing from that destination, so existing progress is never overwritten. When the game is launched through Steam, the publisher's AutoCloud configuration handles uploads and downloads.
 
-## Uninstall
+## Uninstall with curl (recommended)
 
-Quit the game. Run `bash ./uninstall.sh` from the extracted ZIP, or download the standalone [`uninstall.sh`](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/uninstall.sh) and run:
+Quit the game, then paste this line into Terminal:
+
+```sh
+(set -e; d="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/va11-bootstrap.XXXXXX")"; trap '/bin/rm -rf "$d"' EXIT; /usr/bin/curl -fsSL --retry 2 --proto '=https' --proto-redir '=https' 'https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.1/uninstall.sh' -o "$d/uninstall.sh"; /bin/bash "$d/uninstall.sh")
+```
+
+This downloads only the standalone uninstaller. The script restores the original runner from the backup and leaves your saves alone. If a legacy backup lacks the original signature, the script signs the restored app ad hoc. The original 32-bit runner cannot play on modern macOS.
+
+### Manual uninstall
+
+Run `bash ./uninstall.sh` from the extracted ZIP, or download the standalone [`uninstall.sh`](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.1/uninstall.sh) and run:
 
 ```sh
 bash ~/Downloads/uninstall.sh
 ```
 
-For a custom location, pass the app path as the first argument. The script restores the original runner from the backup and leaves your saves alone. If an older install did not save the original signature, it signs the restored app ad hoc. Restoring the original 32-bit runner does not make it playable on modern macOS.
+If Steam library detection misses the game, pass the app path in quotes, for example `bash ./uninstall.sh "/path/to/VA-11 Hall-A Cyberpunk Bartender Action.app"` from the extracted ZIP.
 
 ## What was fixed beyond 64-bit
 
@@ -71,11 +81,11 @@ The upstream Butterscotch runtime needed VA-11-specific fixes, all included in t
 - GMS1.4 automatic sprite bounding boxes (`bboxMode=0`) computed from texture alpha — fixes broken menu hitboxes (volume buttons, sliders) and click crosstalk.
 - `FS_set_gm_save_area` / `FS_set_working_directory` (used by the game's `_gmfilesystem_initialize`) with `%appdata%` placeholder mapping — enables the save behavior described above.
 - Lazy texture loading by default in bundled mode, cutting the GPU memory footprint from ~1.3GB to ~540MB (comparable to the original runner's ~650MB).
+- Embedded Ogg tracks such as `last_call` now play even when they also contain a Theora video stream. The runner extracts the Vorbis audio in memory without changing the game files.
 - Achievement reads and unlocks through Valve's official Steamworks API, with Steam callbacks processed every frame.
 
 ## Known limitations
 
-- The current runner may skip music stored in Ogg files that also contain a video stream. This was reproduced with the Steam track `last_call`.
 - The scanlines toggle label in the settings panel always displays "Off". This is a bug in the game's own logic.
 - Steam Cloud syncs directly between Macs only. The publisher's AutoCloud configuration places Windows, macOS, and Linux saves in separate namespaces, so they do not sync across platforms automatically. Use Steam's cloud-file page for manual transfer when needed.
 

@@ -10,8 +10,8 @@ The release ZIP includes Valve's official Universal Steamworks runtime. Steam ac
 
 Release ZIP 包含 Valve 官方 Universal Steamworks 运行库，Steam 成就通过公开 Steamworks API 工作。
 
-## Uninstall / 卸载
+## Install and uninstall / 安装与卸载
 
-The Release ZIP includes `uninstall.sh`, and the GitHub Release also provides it as a standalone asset. Run it with `bash ~/Downloads/uninstall.sh`. It restores the preserved Steam runner and signature while leaving saves untouched.
+Quit the game before installing or uninstalling. The recommended curl commands are in the [v1.1.1 release notes](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/tag/v1.1.1). For manual use, extract the Release ZIP and run `bash ./install.sh` or `bash ./uninstall.sh`. You can also download the standalone `uninstall.sh` and run `bash ~/Downloads/uninstall.sh`. Uninstalling restores the original Steam runner and keeps your saves.
 
-Release ZIP 中包含 `uninstall.sh`，GitHub Release 同时提供独立脚本资产。运行 `bash ~/Downloads/uninstall.sh` 即可恢复留存的 Steam runner 与签名，且不会删除存档。
+请在安装或卸载前退出游戏。推荐的 curl 命令见 [v1.1.1 发布说明](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/tag/v1.1.1)。也可解压 Release ZIP，手动运行 `bash ./install.sh` 或 `bash ./uninstall.sh`，或单独下载卸载脚本后运行 `bash ~/Downloads/uninstall.sh`。卸载会恢复原版 Steam runner 并保留存档。
