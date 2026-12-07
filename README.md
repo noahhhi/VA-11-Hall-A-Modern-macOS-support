@@ -1,6 +1,6 @@
 # VA-11 Hall-A 64-bit Runner for macOS
 
-[![macOS builds](https://github.com/noahhhi/VA-11-Hall-A-64bit/actions/workflows/build-macos.yml/badge.svg)](https://github.com/noahhhi/VA-11-Hall-A-64bit/actions/workflows/build-macos.yml)
+[![macOS builds](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/actions/workflows/build-macos.yml/badge.svg)](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/actions/workflows/build-macos.yml)
 
 <p align="center">
   <a href="README.md">English</a> |
@@ -21,32 +21,34 @@ Current reference test: Apple Silicon Mac running macOS 27.0, Steam release of V
 
 ## Requirements
 
-- macOS on Apple Silicon (arm64) or 64-bit Intel (x86_64)
+- macOS 11 or later on Apple Silicon (arm64) or 64-bit Intel (x86_64)
 - VA-11 Hall-A installed via Steam (default location: `~/Library/Application Support/Steam/steamapps/common/VA-11 HALL-A/`)
 
-## One-click install
+## Install with curl (recommended)
 
-Download `VA-11-Hall-A-64bit-universal.pkg` from [GitHub Releases](https://github.com/noahhhi/VA-11-Hall-A-64bit/releases) and double-click it. The package searches every configured Steam library, installs the universal arm64/x86_64 runner and Valve's official Steamworks runtime, updates the app entry point, and re-signs the bundle. A restorable copy of the original runner and signature is kept outside the app.
-
-The `.command` installer remains as a portable fallback for preview builds: extract `VA-11-Hall-A-64bit-universal.zip`, then double-click `Install VA-11 Hall-A 64bit.command`, or run:
+Install the game from Steam and quit it if it is running. Paste this line into Terminal:
 
 ```sh
-cd VA-11-Hall-A-64bit-universal
-./install.sh
+(set -e; d="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/va11-bootstrap.XXXXXX")"; trap '/bin/rm -rf "$d"' EXIT; /usr/bin/curl -fsSL --retry 2 --proto '=https' --proto-redir '=https' 'https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/install-online.sh' -o "$d/install-online.sh"; /bin/bash "$d/install-online.sh")
 ```
 
-The installer reports unsupported macOS versions, missing Steam libraries, malformed app bundles, missing installation components, and permission failures. If installation fails, it rolls back automatically instead of leaving the app in an invalid state. Launch the game from Steam as usual after it succeeds.
+The script downloads a versioned Release ZIP, checks its SHA-256, and installs the native Universal runner and Valve's Steamworks library. It finds the game in your Steam libraries and keeps a backup beside the app. No Xcode command-line tools are required. When it finishes, launch the game from Steam.
 
-If the PKG reports that installation failed, run the following command in Terminal. It creates `VA11-install-log.txt` on your Desktop; attach that file when opening a [GitHub issue](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/issues).
+### Manual install
+
+Download `VA-11-Hall-A-64bit-universal.zip` from [GitHub Releases](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases). Extract it, open Terminal in the extracted folder, and run:
 
 ```sh
-/usr/bin/grep -iE 'VA-11|io.github.noahhhi|postinstall|xcrun|lipo|nm|codesign|error' /var/log/install.log | /usr/bin/tail -n 200 > "$HOME/Desktop/VA11-install-log.txt"
+bash ./install.sh
 ```
 
-> [!IMPORTANT]
-> The runner is ad-hoc signed (re-signed on your machine by `install.sh`). If macOS blocks the first launch, open **System Settings → Privacy & Security** and click **Open Anyway**. You do not need to disable Gatekeeper or reduce system security.
+You can also double-click `Install VA-11 Hall-A 64bit.command`. If the game was not found, pass its app path to the script:
 
-If auto-detection fails because the game is installed in an unusual location, pass its path in Terminal: `./install.sh "/path/to/VA-11 Hall-A Cyberpunk Bartender Action.app"`.
+```sh
+bash ./install.sh "/path/to/VA-11 Hall-A Cyberpunk Bartender Action.app"
+```
+
+For install errors, copy the Terminal output when opening a [GitHub issue](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/issues). The installer signs the app locally. If macOS blocks the first launch, use **System Settings → Privacy & Security → Open Anyway** for this app.
 
 ## Saves and Steam Cloud
 
@@ -54,13 +56,13 @@ Save files remain compatible with the original game and are written to `~/Librar
 
 ## Uninstall
 
-`uninstall.sh` is included in the Release ZIP and is also available as a standalone Release asset. Run it from the extracted ZIP, or download it separately and run:
+Quit the game. Run `bash ./uninstall.sh` from the extracted ZIP, or download the standalone [`uninstall.sh`](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/uninstall.sh) and run:
 
 ```sh
 bash ~/Downloads/uninstall.sh
 ```
 
-This restores the original `Mac_Runner` entry point from the backup made during installation and re-signs the bundle. Your save files are left untouched.
+For a custom location, pass the app path as the first argument. The script restores the original runner from the backup and leaves your saves alone. If an older install did not save the original signature, it signs the restored app ad hoc. Restoring the original 32-bit runner does not make it playable on modern macOS.
 
 ## What was fixed beyond 64-bit
 

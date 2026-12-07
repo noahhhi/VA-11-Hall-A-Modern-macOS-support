@@ -1,6 +1,6 @@
 # VA-11 Hall-A macOS 64 位 Runner
 
-[![macOS builds](https://github.com/noahhhi/VA-11-Hall-A-64bit/actions/workflows/build-macos.yml/badge.svg)](https://github.com/noahhhi/VA-11-Hall-A-64bit/actions/workflows/build-macos.yml)
+[![macOS builds](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/actions/workflows/build-macos.yml/badge.svg)](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/actions/workflows/build-macos.yml)
 
 <p align="center">
   <a href="README.md">English</a> |
@@ -21,32 +21,34 @@
 
 ## 系统要求
 
-- macOS，Apple Silicon（arm64）或 64 位 Intel（x86_64）
+- macOS 11 或更高版本，Apple Silicon（arm64）或 64 位 Intel（x86_64）
 - 已通过 Steam 安装 VA-11 Hall-A（默认位置：`~/Library/Application Support/Steam/steamapps/common/VA-11 HALL-A/`）
 
-## 一键安装
+## curl 一键安装（推荐）
 
-从 [GitHub Releases](https://github.com/noahhhi/VA-11-Hall-A-64bit/releases) 下载 `VA-11-Hall-A-64bit-universal.pkg` 并双击。安装包会扫描所有 Steam 库，安装 arm64/x86_64 通用 runner 与 Valve 官方 Steamworks 运行库，更新 app 入口并重新签名，同时在 app 外保留原版 runner 与签名用于恢复。
-
-预览构建仍提供 `.command` 备用流程：解压 `VA-11-Hall-A-64bit-universal.zip`，双击 `Install VA-11 Hall-A 64bit.command`，或运行：
+先通过 Steam 安装游戏。如果游戏正在运行，请先退出，然后在「终端」粘贴以下命令：
 
 ```sh
-cd VA-11-Hall-A-64bit-universal
-./install.sh
+(set -e; d="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/va11-bootstrap.XXXXXX")"; trap '/bin/rm -rf "$d"' EXIT; /usr/bin/curl -fsSL --retry 2 --proto '=https' --proto-redir '=https' 'https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/install-online.sh' -o "$d/install-online.sh"; /bin/bash "$d/install-online.sh")
 ```
 
-安装器会明确报告 macOS 版本不支持、Steam 库缺失、app 包结构异常、安装组件缺失或权限不足等错误，并在安装失败时自动回滚，避免留下错误的安装状态。成功后可照常从 Steam 启动游戏。
+脚本会下载固定版本的 Release ZIP、验证 SHA-256，再安装原生 Universal runner 和 Valve 的 Steamworks 运行库。它会在 Steam 库中查找游戏，并把恢复备份放在 app 旁边。无需安装 Xcode 命令行工具。完成后照常从 Steam 启动游戏。
 
-如果 PKG 提示安装失败，请在终端运行以下命令。命令会在桌面生成 `VA11-install-log.txt`；前往 [GitHub Issues](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/issues) 反馈时请附上该文件。
+### 手动安装
+
+从 [GitHub Releases](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases) 下载并解压 `VA-11-Hall-A-64bit-universal.zip`，在终端进入解压目录后运行：
 
 ```sh
-/usr/bin/grep -iE 'VA-11|io.github.noahhhi|postinstall|xcrun|lipo|nm|codesign|error' /var/log/install.log | /usr/bin/tail -n 200 > "$HOME/Desktop/VA11-install-log.txt"
+bash ./install.sh
 ```
 
-> [!IMPORTANT]
-> runner 使用 ad-hoc 签名（由 `install.sh` 在你本机完成重签）。如果 macOS 阻止首次启动，打开 **系统设置 → 隐私与安全性**，点击 **仍要打开**。无需关闭 Gatekeeper，也无需降低系统安全性。
+也可以双击 `Install VA-11 Hall-A 64bit.command`。如果脚本没有找到游戏，可直接传入 app 路径：
 
-如果因安装位置特殊而无法自动定位，可在终端手动传入游戏路径：`./install.sh "/路径/VA-11 Hall-A Cyberpunk Bartender Action.app"`。
+```sh
+bash ./install.sh "/路径/VA-11 Hall-A Cyberpunk Bartender Action.app"
+```
+
+如安装出错，可在 [GitHub Issues](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/issues) 附上终端输出。安装脚本会在本机重新签名。如果 macOS 阻止首次打开，请前往 **系统设置 → 隐私与安全性**，对此应用选择 **仍要打开**。
 
 ## 存档与 Steam 云同步
 
@@ -54,13 +56,13 @@ cd VA-11-Hall-A-64bit-universal
 
 ## 卸载
 
-Release ZIP 中包含 `uninstall.sh`，同时也提供独立的 Release 资产。从 ZIP 解压目录运行，或单独下载后运行：
+先退出游戏。在解压目录中运行 `bash ./uninstall.sh`，或单独下载 [`uninstall.sh`](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/download/v1.1.0/uninstall.sh) 后执行：
 
 ```sh
 bash ~/Downloads/uninstall.sh
 ```
 
-会从安装时创建的备份恢复原版 `Mac_Runner` 入口并重新签名，存档不受影响。
+如果游戏装在特殊位置，可以把 app 路径作为第一个参数。脚本会从备份恢复原版 runner，不删除存档。如果旧版安装没有保存原签名，恢复后会使用临时签名。卸载恢复的是原版 32 位 runner，它在现代 macOS 上仍无法运行。
 
 ## 除 64 位化之外修复的问题
 
