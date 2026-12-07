@@ -20,6 +20,7 @@ typedef struct {
     ma_sound maSound; // miniaudio sound object
     ma_decoder decoder; // decoder for memory-based audio
     bool ownsDecoder; // true if decoder needs uninit
+    uint8_t* decoderBytes; // optional demultiplexed bytes borrowed by the decoder
     float targetGain;
     float currentGain;
     float fadeTimeRemaining;

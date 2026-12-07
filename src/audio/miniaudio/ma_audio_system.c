@@ -20,6 +20,7 @@
 
 #include "ma_audio_system.h"
 #include "data_win.h"
+#include "ogg_vorbis_stream.h"
 #include "utils.h"
 
 #include "stdio_compat.h"
@@ -28,6 +29,37 @@
 #include "stb_ds.h"
 
 // ===[ Helpers ]===
+
+static ma_result initEmbeddedDecoder(const AudioEntry* entry, ma_decoder* decoder, uint8_t** ownedBytes) {
+    *ownedBytes = nullptr;
+    ma_decoder_config config = ma_decoder_config_init_default();
+    ma_result result = ma_decoder_init_memory(entry->data, entry->dataSize, &config, decoder);
+    if (result == MA_SUCCESS) return result;
+
+    size_t size;
+    uint8_t* vorbis = copyOggVorbisStream(entry->data, entry->dataSize, &size);
+    if (vorbis == nullptr) return result;
+    result = ma_decoder_init_memory(vorbis, size, &config, decoder);
+    if (result == MA_SUCCESS) *ownedBytes = vorbis;
+    else free(vorbis);
+    return result;
+}
+
+static void uninitInstanceDecoder(SoundInstance* instance) {
+    if (instance->ownsDecoder) {
+        ma_decoder_uninit(&instance->decoder);
+        instance->ownsDecoder = false;
+    }
+    free(instance->decoderBytes);
+    instance->decoderBytes = nullptr;
+}
+
+static void uninitSoundInstance(SoundInstance* instance) {
+    // ma_sound borrows the decoder, which in turn borrows decoderBytes.
+    ma_sound_uninit(&instance->maSound);
+    uninitInstanceDecoder(instance);
+    instance->active = false;
+}
 
 static SoundInstance* findFreeSlot(MaAudioSystem* ma) {
     // First pass: find an inactive slot
@@ -49,11 +81,7 @@ static SoundInstance* findFreeSlot(MaAudioSystem* ma) {
     }
 
     if (best != nullptr) {
-        ma_sound_uninit(&best->maSound);
-        if (best->ownsDecoder) {
-            ma_decoder_uninit(&best->decoder);
-        }
-        best->active = false;
+        uninitSoundInstance(best);
     }
 
     return best;
@@ -144,11 +172,7 @@ static void maDestroy(AudioSystem* audio) {
     // Uninit all active sound instances
     repeat(MAX_SOUND_INSTANCES, i) {
         if (ma->instances[i].active) {
-            ma_sound_uninit(&ma->instances[i].maSound);
-            if (ma->instances[i].ownsDecoder) {
-                ma_decoder_uninit(&ma->instances[i].decoder);
-            }
-            ma->instances[i].active = false;
+            uninitSoundInstance(&ma->instances[i]);
         }
     }
 
@@ -194,11 +218,7 @@ static void maUpdate(AudioSystem* audio, float deltaTime) {
 
         // Clean up ended non-looping sounds (ma_sound_at_end avoids reaping still-loading async sounds)
         if (ma_sound_at_end(&inst->maSound) && !ma_sound_is_looping(&inst->maSound)) {
-            ma_sound_uninit(&inst->maSound);
-            if (inst->ownsDecoder) {
-                ma_decoder_uninit(&inst->decoder);
-            }
-            inst->active = false;
+            uninitSoundInstance(inst);
         }
     }
 }
@@ -266,8 +286,7 @@ static int32_t maPlaySound(AudioSystem* audio, int32_t soundIndex, int32_t prior
             DataWin_loadAudoIfNeeded(audioGroup, (uint32_t)sound->audioFile);
             AudioEntry* entry = &audioGroup->audo.entries[sound->audioFile];
 
-            ma_decoder_config decoderConfig = ma_decoder_config_init_default();
-            result = ma_decoder_init_memory(entry->data, entry->dataSize, &decoderConfig, &slot->decoder);
+            result = initEmbeddedDecoder(entry, &slot->decoder, &slot->decoderBytes);
             if (result != MA_SUCCESS) {
                 logWarn("Audio: Failed to init decoder for '%s' (error %d)\n", sound->name, result);
                 return -1;
@@ -277,7 +296,7 @@ static int32_t maPlaySound(AudioSystem* audio, int32_t soundIndex, int32_t prior
             result = ma_sound_init_from_data_source(&ma->engine, &slot->decoder, 0, &ma->listenerGroups[0], &slot->maSound);
             if (result != MA_SUCCESS) {
                 logWarn("Audio: Failed to init sound from decoder for '%s' (error %d)\n", sound->name, result);
-                ma_decoder_uninit(&slot->decoder);
+                uninitInstanceDecoder(slot);
                 return -1;
             }
         } else {
@@ -335,11 +354,7 @@ static void maStopSound(AudioSystem* audio, int32_t soundOrInstance) {
         SoundInstance* inst = findInstanceById(ma, soundOrInstance);
         if (inst != nullptr) {
             ma_sound_stop(&inst->maSound);
-            ma_sound_uninit(&inst->maSound);
-            if (inst->ownsDecoder) {
-                ma_decoder_uninit(&inst->decoder);
-            }
-            inst->active = false;
+            uninitSoundInstance(inst);
         }
     } else {
         // Stop all instances of this sound resource
@@ -347,11 +362,7 @@ static void maStopSound(AudioSystem* audio, int32_t soundOrInstance) {
             SoundInstance* inst = &ma->instances[i];
             if (inst->active && inst->soundIndex == soundOrInstance) {
                 ma_sound_stop(&inst->maSound);
-                ma_sound_uninit(&inst->maSound);
-                if (inst->ownsDecoder) {
-                    ma_decoder_uninit(&inst->decoder);
-                }
-                inst->active = false;
+                uninitSoundInstance(inst);
             }
         }
     }
@@ -364,11 +375,7 @@ static void maStopAll(AudioSystem* audio) {
         SoundInstance* inst = &ma->instances[i];
         if (inst->active) {
             ma_sound_stop(&inst->maSound);
-            ma_sound_uninit(&inst->maSound);
-            if (inst->ownsDecoder) {
-                ma_decoder_uninit(&inst->decoder);
-            }
-            inst->active = false;
+            uninitSoundInstance(inst);
         }
     }
 }
@@ -685,13 +692,13 @@ static float maGetSoundLength(AudioSystem* audio, int32_t soundOrInstance) {
     bool inAudo = !isRegular || isEmbedded || isCompressed;
     ma_decoder decoder;
     ma_result decResult;
+    uint8_t* ownedBytes = nullptr;
     if (inAudo) {
         if (0 > sound->audioFile || (uint32_t) sound->audioFile >= ma->base.audioGroups[sound->audioGroup]->audo.count) return 0.0f;
         DataWin* audioGroup = ma->base.audioGroups[sound->audioGroup];
         DataWin_loadAudoIfNeeded(audioGroup, (uint32_t)sound->audioFile);
         AudioEntry* entry = &audioGroup->audo.entries[sound->audioFile];
-        ma_decoder_config decoderConfig = ma_decoder_config_init_default();
-        decResult = ma_decoder_init_memory(entry->data, entry->dataSize, &decoderConfig, &decoder);
+        decResult = initEmbeddedDecoder(entry, &decoder, &ownedBytes);
     } else {
         char* path = resolveExternalPath(ma, sound);
         if (path == nullptr) return 0.0f;
@@ -708,6 +715,7 @@ static float maGetSoundLength(AudioSystem* audio, int32_t soundOrInstance) {
         if (sampleRate > 0) seconds = (float) frames / (float) sampleRate;
     }
     ma_decoder_uninit(&decoder);
+    free(ownedBytes);
     return seconds;
 }
 
@@ -824,11 +832,7 @@ static bool maDestroyStream(AudioSystem* audio, int32_t streamIndex) {
         SoundInstance* inst = &ma->instances[i];
         if (inst->active && inst->soundIndex == streamIndex) {
             ma_sound_stop(&inst->maSound);
-            ma_sound_uninit(&inst->maSound);
-            if (inst->ownsDecoder) {
-                ma_decoder_uninit(&inst->decoder);
-            }
-            inst->active = false;
+            uninitSoundInstance(inst);
         }
     }
 
