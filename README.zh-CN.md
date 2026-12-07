@@ -75,6 +75,7 @@ bash ~/Downloads/uninstall.sh
 
 ## 已知限制
 
+- 当前 runner 可能无法播放同时封装了视频流的 Ogg 曲目，已在 Steam 版的 `last_call` 上复现。
 - 设置面板中扫描线开关的标签恒显示"Off"。这是游戏自身逻辑的 bug。
 - Steam 云存档仅在 Mac 之间直接同步。发行商的 AutoCloud 配置将 Windows、macOS 与 Linux 存档放在不同命名空间，因此不能跨平台自动互通；如需转移，可从 Steam 云存档页面手动下载。
 

@@ -75,6 +75,7 @@ The upstream Butterscotch runtime needed VA-11-specific fixes, all included in t
 
 ## Known limitations
 
+- The current runner may skip music stored in Ogg files that also contain a video stream. This was reproduced with the Steam track `last_call`.
 - The scanlines toggle label in the settings panel always displays "Off". This is a bug in the game's own logic.
 - Steam Cloud syncs directly between Macs only. The publisher's AutoCloud configuration places Windows, macOS, and Linux saves in separate namespaces, so they do not sync across platforms automatically. Use Steam's cloud-file page for manual transfer when needed.
 

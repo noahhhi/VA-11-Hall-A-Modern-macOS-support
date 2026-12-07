@@ -14,6 +14,8 @@ The downloader verifies the ZIP's SHA-256 before running the installer. For manu
 - Fixes rollback after signing failures and removes installer-added files when restoring the original runner.
 - Preserves the original signature when available and still supports legacy backups.
 
+Known runner limitation: the Steam track `last_call` failed to decode when entering the bar in testing. The track's Ogg container includes both Vorbis audio and Theora video. This installer update does not change audio decoding.
+
 Requires macOS 11 or later, on Apple Silicon or Intel, and a Steam copy of the game (AppID 447530). No game files are included. The [v1.0.0 release](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/tag/v1.0.0) and its original downloads remain available.
 
 ## 简体中文
@@ -31,5 +33,7 @@ Requires macOS 11 or later, on Apple Silicon or Intel, and a Steam copy of the g
 - 支持按 Steam 新版库索引发现外置游戏库。
 - 修复签名失败后的回滚，并在恢复原版 runner 时清理安装程序添加的文件。
 - 有原签名时会恢复原签名，仍兼容旧版留下的备份。
+
+已知 runner 限制：测试进入酒吧场景时，Steam 版的 `last_call` 曲目解码失败。该 Ogg 同时封装 Vorbis 音频和 Theora 视频。本次安装器更新未改变音频解码。
 
 需要 macOS 11 或更高版本（Apple Silicon 或 Intel）和 Steam 正版游戏（AppID 447530）。不包含游戏文件。[v1.0.0](https://github.com/noahhhi/VA-11-Hall-A-Modern-macOS-support/releases/tag/v1.0.0) 及其原下载资产仍然保留。
