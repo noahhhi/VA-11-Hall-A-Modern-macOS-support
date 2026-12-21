@@ -103,4 +103,4 @@ See [README.upstream.md](README.upstream.md) for the full Butterscotch build doc
 
 ## License and credits
 
-This project is a modified build of [Butterscotch](https://github.com/ButterscotchRunner/Butterscotch), licensed under the [GNU Affero General Public License v3](LICENSE), which this distribution retains. *VA-11 Hall-A* is a game by Sukeban Games; the Steamworks runtime is provided by Valve. This is an unofficial compatibility tool and distributes no game assets.
+This project is a modified build of [Butterscotch](https://github.com/ButterscotchRunner/Butterscotch), licensed under the [GNU Affero General Public License v3](LICENSES/Butterscotch-AGPL-3.0.txt), which governs the modified runtime. Independently owned original documentation prose is under [MITNC-1.0](LICENSE); the separate grant does not restrict the runtime. *VA-11 Hall-A* is a game by Sukeban Games; the Steamworks runtime is provided by Valve. This is an unofficial compatibility tool and distributes no game assets.

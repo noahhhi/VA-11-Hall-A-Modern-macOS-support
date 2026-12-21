@@ -36,6 +36,8 @@ install -m 755 "$STEAM_API" "$stage/$PACKAGE/libsteam_api.dylib"
 for script in install.sh uninstall.sh 'Install VA-11 Hall-A 64bit.command'; do
     install -m 755 "$ROOT/$script" "$stage/$PACKAGE/$script"
 done
+mkdir -p "$stage/$PACKAGE/LICENSES"
+install -m 644 "$ROOT/LICENSES/Butterscotch-AGPL-3.0.txt" "$stage/$PACKAGE/LICENSES/Butterscotch-AGPL-3.0.txt"
 for doc in LICENSE RELEASE_NOTES.md README.md README.zh-CN.md; do
     install -m 644 "$ROOT/$doc" "$stage/$PACKAGE/$doc"
 done

@@ -103,4 +103,4 @@ make BACKEND=appkit CFLAGS="-arch x86_64" LDFLAGS="-arch x86_64" -j4
 
 ## 许可证与致谢
 
-本项目是 [Butterscotch](https://github.com/ButterscotchRunner/Butterscotch) 的修改版本，依照其 [GNU Affero General Public License v3](LICENSE) 发布并保留该许可证。《VA-11 Hall-A》为 Sukeban Games 的作品；Steamworks 运行库由 Valve 提供。本项目是非官方兼容性工具，不分发任何游戏资源。
+本项目是 [Butterscotch](https://github.com/ButterscotchRunner/Butterscotch) 的修改版本，依照其 [GNU Affero General Public License v3](LICENSES/Butterscotch-AGPL-3.0.txt) 发布。独立享有版权的原创文档文字采用 [MITNC-1.0](LICENSE)，不限制该运行时的 AGPL 授权。《VA-11 Hall-A》为 Sukeban Games 的作品；Steamworks 运行库由 Valve 提供。本项目是非官方兼容性工具，不分发任何游戏资源。
